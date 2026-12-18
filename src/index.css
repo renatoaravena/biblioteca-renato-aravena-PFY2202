@@ -1,0 +1,34 @@
+@import 'tailwindcss';
+
+/* Paleta inspirada en maderas y papel */
+@theme {
+  --color-nogal: #3e2a1c;
+  --color-caoba: #7a3e22;
+  --color-roble: #a9713f;
+  --color-miel: #e3b778;
+  --color-arce: #ead8bd;
+  --color-crema: #f6eddf;
+  --color-papel: #fffaf1;
+  --color-tinta: #2b1d12;
+  --color-corteza: #6b5140;
+  --color-musgo: #47592f;
+  --color-ladrillo: #8f2d1c;
+
+  --font-titulo: 'Lora', Georgia, serif;
+}
+
+@layer base {
+  body {
+    @apply bg-crema text-tinta;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo text-balance text-nogal;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-roble;
+  }
+}
