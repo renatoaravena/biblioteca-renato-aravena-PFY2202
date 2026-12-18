@@ -1,9 +1,9 @@
 import { useDispatch, useSelector } from 'react-redux';
-import { seleccionarGenero, selectCatalogo, selectGenero, TODOS } from '../store/librosSlice';
+import { seleccionarGenero, selectGenero, selectGeneros, TODOS } from '../store/librosSlice';
 
 function FiltroGenero() {
   const dispatch = useDispatch();
-  const catalogo = useSelector(selectCatalogo);
+  const generos = useSelector(selectGeneros);
   const genero = useSelector(selectGenero);
 
   return (
@@ -14,9 +14,8 @@ function FiltroGenero() {
         onChange={(e) => dispatch(seleccionarGenero(e.target.value))}
         className="rounded-md border border-roble bg-papel px-3 py-2"
       >
-        <option>{TODOS}</option>
-        {catalogo.map((grupo) => (
-          <option key={grupo.genero}>{grupo.genero}</option>
+        {[TODOS, ...generos].map((opcion) => (
+          <option key={opcion}>{opcion}</option>
         ))}
       </select>
     </label>

@@ -6,7 +6,7 @@ Aplicación web para la biblioteca "Lecturas para Todos". Permite ver los libros
 - **Asignatura:** Desarrollo Frontend II (PFY2202), Evaluación Final Transversal
 - **Repositorio:** <https://github.com/renatoaravena/biblioteca-renato-aravena-PFY2202>
 
-![Página de inicio](docs/capturas/01-inicio.png)
+![Libros y préstamos](docs/capturas/01-libros.png)
 
 ## Tecnologías
 
@@ -14,7 +14,7 @@ Aplicación web para la biblioteca "Lecturas para Todos". Permite ver los libros
 | --- | --- |
 | React 18 + Vite 5 | Interfaz y servidor de desarrollo |
 | React Router DOM 6 | Navegación entre páginas |
-| React Redux + Redux Toolkit | Estado global: libros y género elegido |
+| React Redux + Redux Toolkit | Estado global: libros y filtros elegidos |
 | Tailwind CSS 4 | Estilos y diseño responsivo |
 | Mock Service Worker (MSW 2) | Backend mock, en el navegador y en las pruebas |
 | API REST mock | Catálogo de libros |
@@ -59,11 +59,11 @@ Si Cypress avisa que no encuentra su ejecutable, se instala con `npx cypress ins
 | Requisito | Dónde se cumple |
 | --- | --- |
 | Usuarios con sus libros prestados (título, autor, ISBN) y fechas de préstamo y devolución | Página Usuarios |
-| Filtro por género | Página Libros y accesos por género en Inicio |
+| Filtro por género | Página Libros. Además se puede buscar por texto y ver solo los prestados o los no prestados |
 | Máximo 10 libros por género | Página Libros. Novela tiene 12 títulos en el mock y muestra 10 |
-| Copias prestadas y disponibles de cada libro | Tarjeta y detalle del libro |
-| Usuarios que tienen copias prestadas | Tarjeta y detalle del libro |
-| Sin login | La ruta `/` abre la página principal |
+| Copias prestadas y disponibles de cada libro | Tabla de libros y detalle del libro |
+| Usuarios que tienen copias prestadas | Tabla de libros y detalle del libro |
+| Sin login | La ruta `/` abre directamente la tabla de libros |
 | Solo lectura | El mock solo expone consultas |
 | Backend mock con REST y GraphQL | Carpeta `src/mocks/` |
 
@@ -77,13 +77,13 @@ src/
   main.jsx                    # inicia MSW y renderiza la app con sus proveedores
   App.jsx                     # rutas
   index.css                   # Tailwind y paleta de colores
-  components/                 # Navbar, Estante, FiltroGenero, LibroCard, FilaPrestamo, Dato, Cargando, MensajeError
-  pages/                      # Inicio, Libros, LibroDetalle, Usuarios, NoEncontrada
+  components/                 # Navbar, Resumen, Buscador, filtros, tablas y mensajes
+  pages/                      # Libros, LibroDetalle, Usuarios, NoEncontrada
   store/                      # store de Redux y slice de libros
   services/api.js             # llamada a la API REST
   graphql/                    # cliente de Apollo y consultas
   mocks/                      # datos, esquema GraphQL y handlers del backend mock
-  utils/formato.js            # formato de fechas
+  utils/formato.js            # formato de fechas y texto
 ```
 
 Cada prueba unitaria (`*.test.js` / `*.test.jsx`) está junto al archivo que prueba.
@@ -92,24 +92,25 @@ Cada prueba unitaria (`*.test.js` / `*.test.jsx`) está junto al archivo que pru
 
 ### Rutas (React Router)
 
-Las rutas van después del `#`, por ejemplo `http://localhost:5173/#/libros`. Se usa `HashRouter` porque GitHub Pages daría error 404 al recargar una ruta interna.
+Las rutas van después del `#`, por ejemplo `http://localhost:5173/#/usuarios`. Se usa `HashRouter` porque GitHub Pages daría error 404 al recargar una ruta interna.
 
 | Ruta | Página | Datos |
 | --- | --- | --- |
-| `/` | Inicio: resumen y géneros | REST + Redux |
-| `/libros` | Libros por género, con filtro | REST + Redux |
+| `/` | Libros: resumen, buscador, filtros y tabla por género | REST + Redux |
 | `/libros/:id` | Detalle del libro y quién lo tiene | GraphQL |
-| `/usuarios` | Usuarios con sus préstamos | GraphQL |
+| `/usuarios` | Usuarios con sus préstamos, con filtro por estado | GraphQL |
 | `*` | Página no encontrada | |
 
 ### Estado (Redux)
 
-`store/librosSlice.js` guarda la lista de libros, el estado de la carga y el género elegido.
+`store/librosSlice.js` guarda la lista de libros, el estado de la carga y los filtros elegidos.
 
 - `cargarLibros` pide los libros a la API REST. Si ya están cargados no repite la petición.
-- `seleccionarGenero` cambia el filtro. Como está en Redux, se mantiene al navegar entre páginas.
-- `selectCatalogo` agrupa los libros por género y deja un máximo de 10 en cada uno.
-- `selectCatalogoVisible` aplica el filtro y `selectResumen` calcula los totales del inicio.
+- `buscar`, `seleccionarGenero` y `seleccionarSituacion` cambian los filtros. La búsqueda revisa título, autor e ISBN, sin importar tildes ni mayúsculas. Como están en Redux, se mantienen al navegar entre páginas.
+- `selectCatalogo` aplica los filtros, agrupa los libros por género y deja un máximo de 10 en cada uno.
+- `selectSituaciones` cuenta los libros prestados y no prestados, y `selectResumen` calcula los totales.
+
+Un libro aparece en "Prestados" si tiene al menos una copia prestada, aunque le queden otras disponibles.
 
 Los datos de GraphQL no se copian a Redux: los guarda la caché de Apollo.
 
@@ -124,13 +125,13 @@ Las fechas se calculan respecto del día actual para que siempre haya préstamos
 
 ### Estilos (Tailwind CSS)
 
-La paleta de maderas y papel se define con `@theme` en `index.css` (`nogal`, `caoba`, `roble`, `miel`, `crema`, etc.) y se usa como clases, por ejemplo `bg-nogal`. Las grillas cambian de 1 a 3 columnas según el ancho de pantalla.
+La paleta de maderas y papel se define con `@theme` en `index.css` (`nogal`, `caoba`, `roble`, `miel`, `crema`, etc.) y se usa como clases, por ejemplo `bg-nogal`. Los libros con copias prestadas tienen un fondo más oscuro. En pantallas pequeñas cada fila de la tabla se muestra como un bloque.
 
 ## Pruebas unitarias
 
 Se usan Jest y React Testing Library. MSW responde las peticiones con los mismos datos de la app, y los errores se prueban reemplazando un handler con `server.use(...)`.
 
-Resultado de `npm run test:coverage` (29 pruebas, mínimo exigido 70%):
+Resultado de `npm run test:coverage` (38 pruebas, mínimo exigido 70%):
 
 | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- |
@@ -140,13 +141,13 @@ La medición no incluye `main.jsx`, los mocks ni los archivos de apoyo a las pru
 
 ## Pruebas E2E
 
-Las 7 pruebas de `cypress/e2e/biblioteca.cy.js` revisan el inicio, el máximo de 10 por género, el filtro, el detalle del libro, los préstamos por usuario y los mensajes de error.
+Las 9 pruebas de `cypress/e2e/biblioteca.cy.js` revisan el resumen, el máximo de 10 por género, los filtros, el buscador, el detalle del libro, los préstamos por usuario y los mensajes de error.
 
 `vite --mode e2e` instrumenta el código con `vite-plugin-istanbul` y `@cypress/code-coverage` reúne los resultados. Resultado de `npm run e2e:coverage` (mínimo exigido 50%):
 
 | % Stmts | % Branch | % Funcs | % Lines |
 | --- | --- | --- | --- |
-| 96.29 | 76.92 | 96.77 | 97.05 |
+| 97.68 | 86.48 | 98.83 | 98.34 |
 
 La medición no incluye los mocks. El reporte queda en `coverage-e2e/index.html`.
 
@@ -167,6 +168,6 @@ Compila el proyecto y sube `dist` a la rama `gh-pages`. La primera vez hay que i
 
 ## Capturas
 
-| Libros | Usuarios |
+| Solo prestados | Préstamos por usuario |
 | --- | --- |
-| ![Libros](docs/capturas/02-libros.png) | ![Usuarios](docs/capturas/05-usuarios.png) |
+| ![Solo prestados](docs/capturas/02-prestados.png) | ![Préstamos por usuario](docs/capturas/07-usuarios.png) |

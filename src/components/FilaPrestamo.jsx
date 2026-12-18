@@ -1,34 +1,32 @@
 import { formatearFecha } from '../utils/formato';
-import Dato from './Dato';
 
 const colores = {
-  Vigente: 'border-musgo text-musgo',
-  Atrasado: 'border-ladrillo text-ladrillo',
-  Devuelto: 'border-corteza text-corteza',
+  Vigente: 'text-musgo',
+  Atrasado: 'text-ladrillo',
+  Devuelto: 'text-corteza',
 };
+const celda = 'block lg:table-cell lg:px-4 lg:py-2.5';
 
-// Muestra las fechas y el estado; "children" describe el libro o el usuario
+// "children" son las celdas propias de cada página: el libro o el usuario
 function FilaPrestamo({ prestamo, children }) {
   const { fechaPrestamo, fechaDevolucion, estado } = prestamo;
 
   return (
-    <li
+    <tr
       data-testid="prestamo"
-      className="grid gap-3 border-t border-arce py-4 md:grid-cols-[1fr_auto] md:items-center"
+      className="block border-t border-arce px-4 py-3 lg:table-row"
     >
-      <div>{children}</div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <dl className="flex gap-6">
-          <Dato etiqueta="Préstamo">{formatearFecha(fechaPrestamo)}</Dato>
-          <Dato etiqueta="Devolución">{formatearFecha(fechaDevolucion)}</Dato>
-        </dl>
-        <span
-          className={`w-24 rounded-full border py-0.5 text-center text-sm font-semibold ${colores[estado]}`}
-        >
-          {estado}
-        </span>
-      </div>
-    </li>
+      {children}
+      <td className={`${celda} whitespace-nowrap tabular-nums`}>
+        <span className="lg:hidden">Préstamo: </span>
+        {formatearFecha(fechaPrestamo)}
+      </td>
+      <td className={`${celda} whitespace-nowrap tabular-nums`}>
+        <span className="lg:hidden">Devolución: </span>
+        {formatearFecha(fechaDevolucion)}
+      </td>
+      <td className={`${celda} font-semibold ${colores[estado]}`}>{estado}</td>
+    </tr>
   );
 }
 

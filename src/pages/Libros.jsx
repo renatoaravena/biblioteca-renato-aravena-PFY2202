@@ -1,15 +1,31 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { cargarLibros, selectCatalogoVisible, selectEstado } from '../store/librosSlice';
+import {
+  cargarLibros,
+  seleccionarSituacion,
+  selectCatalogo,
+  selectEstado,
+  selectSituacion,
+  selectSituaciones,
+} from '../store/librosSlice';
+import Buscador from '../components/Buscador';
 import Cargando from '../components/Cargando';
+import FilaLibro from '../components/FilaLibro';
+import FiltroBotones from '../components/FiltroBotones';
 import FiltroGenero from '../components/FiltroGenero';
-import LibroCard from '../components/LibroCard';
+import GrupoTabla from '../components/GrupoTabla';
 import MensajeError from '../components/MensajeError';
+import Resumen from '../components/Resumen';
+import Tabla from '../components/Tabla';
+
+const columnas = ['Título', 'Autor', 'ISBN', 'Prestadas', 'Disponibles', 'Prestado a'];
 
 function Libros() {
   const dispatch = useDispatch();
   const estado = useSelector(selectEstado);
-  const catalogo = useSelector(selectCatalogoVisible);
+  const catalogo = useSelector(selectCatalogo);
+  const situacion = useSelector(selectSituacion);
+  const situaciones = useSelector(selectSituaciones);
 
   useEffect(() => {
     dispatch(cargarLibros());
@@ -20,26 +36,43 @@ function Libros() {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold">Libros</h1>
+      <h1 className="text-2xl font-bold">Libros y préstamos</h1>
+
+      <div className="mt-4">
+        <Resumen />
+      </div>
+
+      <div className="mt-4">
+        <Buscador />
+      </div>
+
+      <div className="my-4 flex flex-wrap items-center justify-between gap-4">
+        <FiltroBotones
+          etiqueta="Situación"
+          opciones={situaciones}
+          valor={situacion}
+          onCambiar={(nombre) => dispatch(seleccionarSituacion(nombre))}
+        />
         <FiltroGenero />
       </div>
 
-      {catalogo.map(({ genero, total, libros }) => (
-        <section key={genero} data-testid="genero" aria-label={genero} className="mt-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-4 border-roble pb-2">
-            <h2 className="text-2xl font-semibold">{genero}</h2>
-            <p className="text-sm text-corteza">
-              Mostrando {libros.length} de {total}
-            </p>
-          </div>
-          <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {libros.map((libro) => (
-              <LibroCard key={libro.id} libro={libro} />
-            ))}
-          </div>
-        </section>
-      ))}
+      {catalogo.length === 0 && <p role="status">No se encontraron libros.</p>}
+      {catalogo.length > 0 && (
+        <Tabla columnas={columnas}>
+          {catalogo.map(({ genero, total, libros }) => (
+            <GrupoTabla
+              key={genero}
+              titulo={genero}
+              detalle={`Mostrando ${libros.length} de ${total}`}
+              columnas={columnas.length}
+            >
+              {libros.map((libro) => (
+                <FilaLibro key={libro.id} libro={libro} />
+              ))}
+            </GrupoTabla>
+          ))}
+        </Tabla>
+      )}
     </>
   );
 }

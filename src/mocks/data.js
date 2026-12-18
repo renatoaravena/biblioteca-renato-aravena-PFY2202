@@ -36,14 +36,14 @@ export const libros = [
 ];
 
 export const usuarios = [
-  { id: '1', nombre: 'Ana Rojas', correo: 'ana.rojas@example.com' },
-  { id: '2', nombre: 'Benjamín Soto', correo: 'benjamin.soto@example.com' },
-  { id: '3', nombre: 'Carla Muñoz', correo: 'carla.munoz@example.com' },
-  { id: '4', nombre: 'Diego Fuentes', correo: 'diego.fuentes@example.com' },
-  { id: '5', nombre: 'Elena Vidal', correo: 'elena.vidal@example.com' },
-  { id: '6', nombre: 'Felipe Araya', correo: 'felipe.araya@example.com' },
-  { id: '7', nombre: 'Gabriela Pinto', correo: 'gabriela.pinto@example.com' },
-  { id: '8', nombre: 'Hugo Salinas', correo: 'hugo.salinas@example.com' },
+  { id: '1', nombre: 'Ana Rojas', correo: 'ana.rojas@gmail.com' },
+  { id: '2', nombre: 'Benjamín Soto', correo: 'benjamin.soto@gmail.com' },
+  { id: '3', nombre: 'Carla Muñoz', correo: 'carla.munoz@gmail.com' },
+  { id: '4', nombre: 'Diego Fuentes', correo: 'diego.fuentes@gmail.com' },
+  { id: '5', nombre: 'Elena Vidal', correo: 'elena.vidal@gmail.com' },
+  { id: '6', nombre: 'Felipe Araya', correo: 'felipe.araya@gmail.com' },
+  { id: '7', nombre: 'Gabriela Pinto', correo: 'gabriela.pinto@gmail.com' },
+  { id: '8', nombre: 'Hugo Salinas', correo: 'hugo.salinas@gmail.com' },
 ];
 
 // "inicio" y "termino" son días respecto de hoy, así siempre hay préstamos vigentes y atrasados

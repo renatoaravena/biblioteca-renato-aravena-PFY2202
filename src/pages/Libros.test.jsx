@@ -11,27 +11,56 @@ describe('Página Libros', () => {
     expect(screen.getByText('Cargando libros...')).toBeInTheDocument();
   });
 
+  test('muestra el resumen de copias y préstamos', async () => {
+    renderizar(<Libros />);
+
+    expect((await screen.findByText('Copias prestadas')).nextSibling).toHaveTextContent('17');
+    expect(screen.getByText('Préstamos atrasados').nextSibling).toHaveTextContent('2');
+    expect(screen.getByText('Copias disponibles').nextSibling).toHaveTextContent('75');
+  });
+
   test('agrupa los libros por género con un máximo de 10', async () => {
     renderizar(<Libros />);
 
-    const novela = await screen.findByRole('region', { name: 'Novela' });
-    expect(screen.getAllByTestId('genero')).toHaveLength(5);
-    expect(within(novela).getAllByTestId('libro-card')).toHaveLength(10);
-    expect(within(novela).getByText('Mostrando 10 de 12')).toBeInTheDocument();
+    const grupos = await screen.findAllByTestId('grupo');
+    expect(grupos).toHaveLength(5);
+    expect(within(grupos[0]).getByText('Novela')).toBeInTheDocument();
+    expect(within(grupos[0]).getByText('Mostrando 10 de 12')).toBeInTheDocument();
+    expect(within(grupos[0]).getAllByTestId('libro')).toHaveLength(10);
   });
 
-  test('filtra por género y vuelve a mostrar todos', async () => {
+  test('combina el filtro de género con el de situación', async () => {
     const usuario = userEvent.setup();
     renderizar(<Libros />);
-    const filtro = await screen.findByLabelText('Género');
 
-    await usuario.selectOptions(filtro, 'Misterio');
-    expect(screen.getAllByTestId('libro-card')).toHaveLength(5);
+    await usuario.selectOptions(await screen.findByLabelText('Género'), 'Misterio');
+    expect(screen.getAllByTestId('libro')).toHaveLength(5);
+
+    await usuario.click(screen.getByRole('button', { name: 'Prestados (2)' }));
+    expect(screen.getAllByTestId('libro')).toHaveLength(2);
+    expect(screen.getByText('El sabueso de los Baskerville')).toBeInTheDocument();
+
+    await usuario.click(screen.getByRole('button', { name: 'No prestados (3)' }));
+    expect(screen.getAllByTestId('libro')).toHaveLength(3);
     expect(screen.getByText('El nombre de la rosa')).toBeInTheDocument();
-    expect(screen.queryByText('Dune')).not.toBeInTheDocument();
+    expect(screen.queryByText('El sabueso de los Baskerville')).not.toBeInTheDocument();
+  });
 
-    await usuario.selectOptions(filtro, 'Todos');
-    expect(screen.getByText('Dune')).toBeInTheDocument();
+  test('busca mientras se escribe y avisa si no hay resultados', async () => {
+    const usuario = userEvent.setup();
+    renderizar(<Libros />);
+    const buscador = await screen.findByRole('searchbox', { name: 'Buscar libro' });
+
+    await usuario.type(buscador, 'christie');
+    expect(screen.getAllByTestId('libro')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Prestados (1)' })).toBeInTheDocument();
+
+    await usuario.type(buscador, 'xyz');
+    expect(screen.getByText('No se encontraron libros.')).toBeInTheDocument();
+    expect(screen.queryByTestId('libro')).not.toBeInTheDocument();
+
+    await usuario.clear(buscador);
+    expect(screen.getAllByTestId('grupo')).toHaveLength(5);
   });
 
   test('muestra un error si la API falla', async () => {

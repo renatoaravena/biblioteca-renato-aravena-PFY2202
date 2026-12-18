@@ -103,6 +103,7 @@ export function listarLibros() {
         id: p.id,
         nombre: p.usuario().nombre,
         fechaDevolucion: p.fechaDevolucion,
+        estado: p.estado,
       })),
     };
   });

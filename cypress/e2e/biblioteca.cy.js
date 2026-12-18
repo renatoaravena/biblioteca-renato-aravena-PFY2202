@@ -3,77 +3,99 @@ describe('Biblioteca Lecturas para Todos', () => {
     cy.visit('/');
   });
 
-  it('entra directo a la página principal y muestra el resumen', () => {
-    cy.contains('h1', 'Lecturas para Todos').should('be.visible');
-    cy.contains('dt', 'Títulos en catálogo').next().should('have.text', '32');
+  it('entra directo a los libros y muestra el resumen', () => {
+    cy.contains('h1', 'Libros y préstamos').should('be.visible');
     cy.contains('dt', 'Copias prestadas').next().should('have.text', '17');
+    cy.contains('dt', 'Préstamos atrasados').next().should('have.text', '2');
+    cy.contains('dt', 'Copias disponibles').next().should('have.text', '75');
   });
 
-  it('lista los libros agrupados por género con un máximo de 10', () => {
-    cy.get('nav').contains('Libros').click();
-
-    cy.url().should('include', '#/libros');
-    cy.get('[data-testid="genero"]').should('have.length', 5);
+  it('agrupa los libros por género con un máximo de 10', () => {
+    cy.get('[data-testid="grupo"]').should('have.length', 5);
     cy.get('[aria-label="Novela"]').within(() => {
       cy.contains('Mostrando 10 de 12');
-      cy.get('[data-testid="libro-card"]').should('have.length', 10);
+      cy.get('[data-testid="libro"]').should('have.length', 10);
     });
   });
 
   it('filtra los libros por género', () => {
-    cy.get('nav').contains('Libros').click();
-
     cy.get('select').select('Poesía');
-    cy.get('[data-testid="genero"]').should('have.length', 1);
-    cy.get('[data-testid="libro-card"]').should('have.length', 5);
+    cy.get('[data-testid="grupo"]').should('have.length', 1);
+    cy.get('[data-testid="libro"]').should('have.length', 5);
     cy.contains('Altazor').should('be.visible');
 
     cy.get('select').select('Todos');
-    cy.get('[data-testid="genero"]').should('have.length', 5);
+    cy.get('[data-testid="grupo"]').should('have.length', 5);
   });
 
-  it('abre un género desde el inicio', () => {
-    cy.contains('a', 'Infantil').click();
+  it('separa los libros prestados de los no prestados', () => {
+    cy.get('select').select('Ciencia ficción');
 
-    cy.get('select').should('have.value', 'Infantil');
-    cy.get('[data-testid="libro-card"]').should('have.length', 4);
+    cy.contains('button', 'No prestados (3)').click();
+    cy.get('[data-testid="libro"]').should('have.length', 3).and('contain', 'Sin préstamos');
+
+    cy.contains('button', /^Prestados \(3\)/).click();
+    cy.get('[data-testid="libro"]').should('have.length', 3).and('not.contain', 'Sin préstamos');
+  });
+
+  it('busca libros por título, autor o ISBN', () => {
+    cy.get('input[type="search"]').type('garcia marquez');
+    cy.get('[data-testid="libro"]').should('have.length', 1).and('contain', 'Cien años de soledad');
+
+    cy.get('input[type="search"]').clear();
+    cy.get('input[type="search"]').type('9789567000173');
+    cy.get('[data-testid="libro"]').should('have.length', 1).and('contain', 'Neuromante');
+
+    cy.get('input[type="search"]').clear();
+    cy.get('input[type="search"]').type('libro inexistente');
+    cy.contains('No se encontraron libros.').should('be.visible');
   });
 
   it('muestra copias, datos del libro y usuarios que lo tienen', () => {
-    cy.get('nav').contains('Libros').click();
-    cy.contains('[data-testid="libro-card"]', 'Neuromante').within(() => {
+    cy.contains('[data-testid="libro"]', 'Neuromante').within(() => {
       cy.contains('William Gibson');
-      cy.contains('ISBN 978-956-7000-17');
-      cy.contains('dt', 'Copias prestadas').next().should('have.text', '1');
-      cy.contains('dt', 'Copias disponibles').next().should('have.text', '0');
+      cy.contains('978-956-7000-17-3');
+      cy.get('td').eq(3).should('contain', '1');
+      cy.get('td').eq(4).should('contain', '0');
       cy.contains('Benjamín Soto');
-      cy.contains('Ver detalle').click();
+      cy.contains('a', 'Neuromante').click();
     });
 
     cy.contains('h1', 'Neuromante').should('be.visible');
     cy.window().its('scrollY').should('eq', 0);
     cy.get('[data-testid="prestamo"]')
       .should('have.length', 1)
-      .and('contain', 'benjamin.soto@example.com')
+      .and('contain', 'benjamin.soto@gmail.com')
       .and('contain', 'Vigente');
 
     cy.contains('Volver a libros').click();
-    cy.contains('h1', 'Libros').should('be.visible');
+    cy.contains('h1', 'Libros y préstamos').should('be.visible');
   });
 
   it('muestra los usuarios con sus préstamos y fechas', () => {
     cy.get('nav').contains('Usuarios').click();
 
-    cy.get('[data-testid="usuario"]').should('have.length', 8);
-    cy.contains('[data-testid="usuario"]', 'Felipe Araya').within(() => {
+    cy.get('[data-testid="grupo"]').should('have.length', 8);
+    cy.get('[aria-label="Felipe Araya"]').within(() => {
       cy.get('[data-testid="prestamo"]').should('have.length', 2);
       cy.contains('[data-testid="prestamo"]', '1984')
-        .should('contain', 'George Orwell, ISBN 978-956-7000-15')
+        .should('contain', 'George Orwell')
+        .and('contain', '978-956-7000-15-9')
         .and('contain', 'Atrasado')
         .invoke('text')
-        .should('match', /Préstamo\d{2}-\d{2}-\d{4}Devolución\d{2}-\d{2}-\d{4}/);
+        .should('match', /Préstamo: \d{2}-\d{2}-\d{4}Devolución: \d{2}-\d{2}-\d{4}/);
     });
-    cy.contains('[data-testid="usuario"]', 'Hugo Salinas').contains('No registra préstamos.');
+    cy.get('[aria-label="Hugo Salinas"]').contains('No registra préstamos.');
+  });
+
+  it('filtra los préstamos por estado', () => {
+    cy.get('nav').contains('Usuarios').click();
+
+    cy.contains('button', 'Atrasado (2)').click();
+    cy.get('[data-testid="prestamo"]').should('have.length', 2);
+
+    cy.contains('button', 'Devuelto (3)').click();
+    cy.get('[data-testid="prestamo"]').should('have.length', 3);
   });
 
   it('muestra mensajes cuando el libro o la página no existen', () => {

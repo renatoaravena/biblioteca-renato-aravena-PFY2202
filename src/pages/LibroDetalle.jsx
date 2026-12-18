@@ -5,6 +5,10 @@ import Cargando from '../components/Cargando';
 import Dato from '../components/Dato';
 import FilaPrestamo from '../components/FilaPrestamo';
 import MensajeError from '../components/MensajeError';
+import Tabla from '../components/Tabla';
+
+const columnas = ['Usuario', 'Correo', 'Préstamo', 'Devolución', 'Estado'];
+const celda = 'block lg:table-cell lg:px-4 lg:py-2.5';
 
 function LibroDetalle() {
   const { id } = useParams();
@@ -17,15 +21,15 @@ function LibroDetalle() {
 
   return (
     <>
-      <Link to="/libros" className="text-caoba underline underline-offset-4 hover:text-nogal">
+      <Link to="/" className="text-caoba underline underline-offset-4 hover:text-nogal">
         Volver a libros
       </Link>
 
-      <section className="mt-4 rounded-md border border-arce bg-papel p-6 sm:p-8">
-        <h1 className="text-3xl font-bold">{libro.titulo}</h1>
-        <p className="mt-1 text-lg text-corteza">{libro.autor}</p>
+      <section className="mt-4 border border-arce bg-papel p-5">
+        <h1 className="text-2xl font-bold">{libro.titulo}</h1>
+        <p className="text-corteza">{libro.autor}</p>
 
-        <dl className="mt-6 grid grid-cols-2 gap-5 border-t border-arce pt-5 md:grid-cols-3">
+        <dl className="mt-4 grid grid-cols-2 gap-4 border-t border-arce pt-4 lg:grid-cols-3">
           <Dato etiqueta="ISBN">{libro.isbn}</Dato>
           <Dato etiqueta="Género">{libro.genero}</Dato>
           <Dato etiqueta="Año de publicación">{libro.anio}</Dato>
@@ -35,19 +39,21 @@ function LibroDetalle() {
         </dl>
       </section>
 
-      <section className="mt-8">
-        <h2 className="text-2xl font-semibold">Usuarios con copias prestadas</h2>
+      <section className="mt-6">
+        <h2 className="mb-3 text-xl font-semibold">Usuarios con copias prestadas</h2>
         {libro.prestamosActivos.length === 0 ? (
-          <p className="mt-3 text-corteza">Este libro no tiene copias prestadas.</p>
+          <p className="text-corteza">Este libro no tiene copias prestadas.</p>
         ) : (
-          <ul className="mt-3">
-            {libro.prestamosActivos.map((prestamo) => (
-              <FilaPrestamo key={prestamo.id} prestamo={prestamo}>
-                <p className="font-semibold">{prestamo.usuario.nombre}</p>
-                <p className="text-sm text-corteza">{prestamo.usuario.correo}</p>
-              </FilaPrestamo>
-            ))}
-          </ul>
+          <Tabla columnas={columnas}>
+            <tbody className="block lg:table-row-group">
+              {libro.prestamosActivos.map((prestamo) => (
+                <FilaPrestamo key={prestamo.id} prestamo={prestamo}>
+                  <td className={`${celda} font-semibold`}>{prestamo.usuario.nombre}</td>
+                  <td className={celda}>{prestamo.usuario.correo}</td>
+                </FilaPrestamo>
+              ))}
+            </tbody>
+          </Tabla>
         )}
       </section>
     </>

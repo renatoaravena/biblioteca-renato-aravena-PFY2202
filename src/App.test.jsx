@@ -10,22 +10,17 @@ describe('App', () => {
     expect(screen.getByRole('heading', { name: 'Página no encontrada' })).toBeInTheDocument();
   });
 
-  test('el género elegido en el inicio se mantiene al navegar', async () => {
+  test('los filtros se mantienen al abrir un libro y volver', async () => {
     const usuario = userEvent.setup();
     renderizar(<App />);
 
-    await usuario.click(await screen.findByRole('link', { name: 'Infantil 4 títulos' }));
-    expect(screen.getByLabelText('Género')).toHaveValue('Infantil');
-    expect(screen.getAllByTestId('libro-card')).toHaveLength(4);
-
-    await usuario.click(screen.getByRole('link', { name: 'Ver detalle de Papelucho' }));
+    await usuario.selectOptions(await screen.findByLabelText('Género'), 'Infantil');
+    await usuario.click(screen.getByRole('button', { name: 'Prestados (3)' }));
+    await usuario.click(screen.getByRole('link', { name: 'Papelucho' }));
     expect(await screen.findByRole('heading', { name: 'Papelucho' })).toBeInTheDocument();
 
     await usuario.click(screen.getByRole('link', { name: 'Volver a libros' }));
     expect(screen.getByLabelText('Género')).toHaveValue('Infantil');
-
-    await usuario.click(screen.getByRole('link', { name: 'Inicio' }));
-    await usuario.click(screen.getByRole('link', { name: 'Ver libros' }));
-    expect(screen.getByLabelText('Género')).toHaveValue('Todos');
+    expect(screen.getAllByTestId('libro')).toHaveLength(3);
   });
 });

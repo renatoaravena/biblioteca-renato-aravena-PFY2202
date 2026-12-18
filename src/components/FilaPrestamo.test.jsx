@@ -8,13 +8,17 @@ test('FilaPrestamo muestra las fechas y el estado', () => {
     estado: 'Atrasado',
   };
   render(
-    <ul>
-      <FilaPrestamo prestamo={prestamo}>Dune</FilaPrestamo>
-    </ul>
+    <table>
+      <tbody>
+        <FilaPrestamo prestamo={prestamo}>
+          <td>Dune</td>
+        </FilaPrestamo>
+      </tbody>
+    </table>
   );
 
-  expect(screen.getByText('Dune')).toBeInTheDocument();
-  expect(screen.getByText('06-03-2026')).toBeInTheDocument();
-  expect(screen.getByText('20-03-2026')).toBeInTheDocument();
-  expect(screen.getByText('Atrasado')).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: 'Dune' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: 'Préstamo: 06-03-2026' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: 'Devolución: 20-03-2026' })).toBeInTheDocument();
+  expect(screen.getByRole('cell', { name: 'Atrasado' })).toBeInTheDocument();
 });
