@@ -1,0 +1,17 @@
+# dependencias
+/node_modules
+
+# build
+/dist
+
+# pruebas
+/coverage
+/coverage-e2e
+/.nyc_output
+/cypress/screenshots
+/cypress/videos
+
+# varios
+.DS_Store
+.env.local
+npm-debug.log*

@@ -1,0 +1,12 @@
+{
+  "all": true,
+  "include": ["src/**/*.{js,jsx}"],
+  "exclude": ["src/**/*.test.{js,jsx}", "src/setupTests.js", "src/test-utils.jsx", "src/mocks/**"],
+  "extension": [".js", ".jsx"],
+  "reporter": ["text", "html", "json", "lcov"],
+  "report-dir": "coverage-e2e",
+  "statements": 50,
+  "branches": 50,
+  "functions": 50,
+  "lines": 50
+}
