@@ -166,8 +166,3 @@ npm run deploy
 
 Compila el proyecto y sube `dist` a la rama `gh-pages`. La primera vez hay que ir a **Settings > Pages** en GitHub y elegir la rama `gh-pages`, carpeta `/root`.
 
-## Capturas
-
-| Solo prestados | Préstamos por usuario |
-| --- | --- |
-| ![Solo prestados](docs/capturas/02-prestados.png) | ![Préstamos por usuario](docs/capturas/07-usuarios.png) |
