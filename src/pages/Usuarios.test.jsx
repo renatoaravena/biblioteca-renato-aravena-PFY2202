@@ -40,6 +40,55 @@ describe('Página Usuarios', () => {
     expect(screen.queryByText('Ana Rojas')).not.toBeInTheDocument();
   });
 
+  test('busca por nombre de usuario sin importar tildes ni mayúsculas', async () => {
+    renderizar(<Usuarios />);
+
+    const buscador = await screen.findByRole('searchbox', { name: 'Buscar usuario o libro' });
+    await userEvent.type(buscador, 'BENJAMIN');
+
+    const usuarios = screen.getAllByTestId('grupo');
+    expect(usuarios).toHaveLength(1);
+    expect(within(usuarios[0]).getByText('Benjamín Soto')).toBeInTheDocument();
+    expect(screen.getAllByTestId('prestamo')).toHaveLength(3);
+  });
+
+  test('busca por título del libro y muestra solo ese préstamo', async () => {
+    renderizar(<Usuarios />);
+
+    const buscador = await screen.findByRole('searchbox', { name: 'Buscar usuario o libro' });
+    await userEvent.type(buscador, 'principito');
+
+    expect(screen.getAllByTestId('grupo')).toHaveLength(2);
+    expect(screen.getByText('Carla Muñoz')).toBeInTheDocument();
+    expect(screen.getByText('Gabriela Pinto')).toBeInTheDocument();
+    const prestamos = screen.getAllByTestId('prestamo');
+    expect(prestamos).toHaveLength(2);
+    prestamos.forEach((fila) => expect(fila).toHaveTextContent('El principito'));
+  });
+
+  test('combina la búsqueda con el filtro por estado', async () => {
+    renderizar(<Usuarios />);
+
+    const buscador = await screen.findByRole('searchbox', { name: 'Buscar usuario o libro' });
+    await userEvent.type(buscador, '1984');
+
+    expect(screen.getByRole('button', { name: 'Todos (2)' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Atrasado (1)' }));
+
+    expect(screen.getAllByTestId('grupo')).toHaveLength(1);
+    expect(screen.getByText('Felipe Araya')).toBeInTheDocument();
+  });
+
+  test('avisa cuando la búsqueda no encuentra usuarios', async () => {
+    renderizar(<Usuarios />);
+
+    const buscador = await screen.findByRole('searchbox', { name: 'Buscar usuario o libro' });
+    await userEvent.type(buscador, 'nadie');
+
+    expect(screen.getByRole('status')).toHaveTextContent('No se encontraron usuarios.');
+    expect(screen.queryByTestId('grupo')).not.toBeInTheDocument();
+  });
+
   test('muestra un error si GraphQL falla', async () => {
     server.use(
       graphql.query('ObtenerUsuarios', () => HttpResponse.json({ errors: [{ message: 'Falla' }] }))

@@ -1,8 +1,10 @@
 import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import {
+  buscar,
   cargarLibros,
   seleccionarSituacion,
+  selectBusqueda,
   selectCatalogo,
   selectEstado,
   selectSituacion,
@@ -26,6 +28,7 @@ function Libros() {
   const catalogo = useSelector(selectCatalogo);
   const situacion = useSelector(selectSituacion);
   const situaciones = useSelector(selectSituaciones);
+  const busqueda = useSelector(selectBusqueda);
 
   useEffect(() => {
     dispatch(cargarLibros());
@@ -43,7 +46,12 @@ function Libros() {
       </div>
 
       <div className="mt-4">
-        <Buscador />
+        <Buscador
+          etiqueta="Buscar libro"
+          placeholder="Buscar por título, autor o ISBN"
+          valor={busqueda}
+          onCambiar={(texto) => dispatch(buscar(texto))}
+        />
       </div>
 
       <div className="my-4 flex flex-wrap items-center justify-between gap-4">

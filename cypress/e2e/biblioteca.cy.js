@@ -98,6 +98,25 @@ describe('Biblioteca Lecturas para Todos', () => {
     cy.get('[data-testid="prestamo"]').should('have.length', 3);
   });
 
+  it('busca usuarios por nombre o por título del libro', () => {
+    cy.get('nav').contains('Usuarios').click();
+
+    cy.get('input[type="search"]').type('felipe');
+    cy.get('[data-testid="grupo"]').should('have.length', 1).and('contain', 'Felipe Araya');
+    cy.get('[data-testid="prestamo"]').should('have.length', 2);
+
+    cy.get('input[type="search"]').clear();
+    cy.get('input[type="search"]').type('cien anos');
+    cy.get('[data-testid="grupo"]').should('have.length', 3);
+    cy.get('[data-testid="prestamo"]').should('have.length', 3).each((fila) => {
+      cy.wrap(fila).should('contain', 'Cien años de soledad');
+    });
+
+    cy.get('input[type="search"]').clear();
+    cy.get('input[type="search"]').type('nadie');
+    cy.contains('No se encontraron usuarios.').should('be.visible');
+  });
+
   it('muestra mensajes cuando el libro o la página no existen', () => {
     cy.visit('/#/libros/999');
     cy.get('[role="alert"]').should('contain', 'El libro no existe.');
